@@ -1,10 +1,11 @@
+use anyhow::anyhow;
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
 pub enum ProjectSource {
-    UnifiedFontObject,
+    UnifiedFontObject(norad::Font),
     DesignSpace,
 }
 
@@ -18,18 +19,21 @@ impl Project {
     pub fn from_path(path: &Path) -> anyhow::Result<Self> {
         let path = path.canonicalize()?;
         let metadata = fs::metadata(&path)?;
-        Ok(Self {
-            source: if metadata.is_dir() {
-                ProjectSource::UnifiedFontObject
-            } else {
-                ProjectSource::DesignSpace
-            },
-            name: path
-                .file_name()
-                .map(|f| f.to_string_lossy().to_string())
-                .unwrap_or("Untitled".to_string()),
-            path,
-        })
+        if metadata.is_dir() {
+            let font = norad::Font::load(&path)?;
+            let name = font
+                .font_info
+                .family_name
+                .clone()
+                .unwrap_or("Unnamed.ufo".into());
+            Ok(Self {
+                source: ProjectSource::UnifiedFontObject(font),
+                path,
+                name,
+            })
+        } else {
+            Err(anyhow!("DesignSpace are not yet supported"))
+        }
     }
 
     pub fn name(&self) -> &str {

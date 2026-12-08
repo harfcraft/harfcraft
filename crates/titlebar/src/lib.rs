@@ -40,7 +40,9 @@ impl RenderOnce for AppTitleBar {
                                 .button(
                                     Button::new("active-workspace-button")
                                         .icon(match workspace.project.source() {
-                                            &ProjectSource::UnifiedFontObject => IconName::Package,
+                                            &ProjectSource::UnifiedFontObject(..) => {
+                                                IconName::Package
+                                            }
                                             &ProjectSource::DesignSpace => IconName::Layers2,
                                         })
                                         .label(workspace.name.clone()),

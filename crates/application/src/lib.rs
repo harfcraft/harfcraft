@@ -33,6 +33,7 @@ pub fn run(path: Option<PathBuf>) {
                     let workbench = cx.new(|cx| Workbench::new(path, window, cx));
                     cx.new(|cx| Root::new(workbench, window, cx))
                 })
+                .await
                 .expect("Failed to open window");
             })
             .detach();

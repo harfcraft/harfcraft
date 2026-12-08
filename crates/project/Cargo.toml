@@ -10,3 +10,4 @@ keywords.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+norad.workspace = true
