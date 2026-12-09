@@ -37,4 +37,11 @@ impl AppSession {
             tracing::error!(%err, "Failed to persist updated session history");
         }
     }
+
+    pub fn remove_project(&mut self, path: PathBuf) {
+        self.recent_projects.retain(|p| p != &path);
+        if let Err(err) = self.save() {
+            tracing::error!(%err, "Failed to persist updated session history");
+        }
+    }
 }

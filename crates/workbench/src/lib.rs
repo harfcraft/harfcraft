@@ -63,6 +63,10 @@ impl Workbench {
             }
             Err(err) => {
                 tracing::error!("Failed to open project ({path:?}): {err}");
+                self.session.update(cx, |session, cx| {
+                    session.remove_project(path.to_path_buf());
+                    cx.notify();
+                });
                 window.push_notification(
                     Notification::error(err.to_string())
                         .title(format!("Failed to open project {}", path.to_string_lossy())),
