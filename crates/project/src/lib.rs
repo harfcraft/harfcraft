@@ -6,7 +6,7 @@ use std::{
 
 pub enum ProjectSource {
     UnifiedFontObject(norad::Font),
-    DesignSpace,
+    DesignSpace(norad::designspace::DesignSpaceDocument),
 }
 
 pub struct Project {

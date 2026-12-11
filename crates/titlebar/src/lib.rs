@@ -43,7 +43,7 @@ impl RenderOnce for AppTitleBar {
                                             &ProjectSource::UnifiedFontObject(..) => {
                                                 IconName::Package
                                             }
-                                            &ProjectSource::DesignSpace => IconName::Layers2,
+                                            &ProjectSource::DesignSpace(..) => IconName::Layers2,
                                         })
                                         .label(workspace.name.clone()),
                                 )
