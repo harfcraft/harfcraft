@@ -1,3 +1,5 @@
+mod dragged_workspace;
+
 use actions::{LoadWorkspace, PickWorkspaceFile, PickWorkspaceFolder};
 use common::constants::APP_NAME;
 use gpui_kit::assets::IconName;
@@ -6,7 +8,7 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::label::Label;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::tab::{Tab, TabBar};
-use gpui_kit::component::{Icon, Sizable, WindowExt};
+use gpui_kit::component::{ActiveTheme, Icon, Sizable, WindowExt};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use gpui_kit::{base::v_flex, component::TitleBar};
@@ -16,6 +18,8 @@ use statusbar::AppStatusbar;
 use std::path::{Path, PathBuf};
 use welcome::Welcome;
 use workspace::Workspace;
+
+use crate::dragged_workspace::DraggedWorkspace;
 
 pub struct Workbench {
     app_name: SharedString,
@@ -157,6 +161,16 @@ impl Workbench {
         };
         cx.notify();
     }
+
+    fn move_workspace(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
+        if from == to || from >= self.workspaces.len() || to >= self.workspaces.len() {
+            return;
+        }
+        let workspace = self.workspaces.remove(from);
+        self.workspaces.insert(to, workspace);
+        self.active_workspace = Some(to);
+        cx.notify();
+    }
 }
 
 impl Render for Workbench {
@@ -193,7 +207,17 @@ impl Render for Workbench {
                                         Tab::new()
                                             .label(workspace.name.clone())
                                             .pl_2()
-                                            .prefix(Icon::new(IconName::BookOpen).small())
+                                            .prefix(
+                                                Icon::new(match workspace.project.source() {
+                                                    project::ProjectSource::UnifiedFontObject(
+                                                        _,
+                                                    ) => IconName::Package,
+                                                    project::ProjectSource::DesignSpace(_) => {
+                                                        IconName::Layers2
+                                                    }
+                                                })
+                                                .small(),
+                                            )
                                             .suffix(
                                                 Button::new(format!("close-workspace-{index}"))
                                                     .small()
@@ -206,6 +230,35 @@ impl Render for Workbench {
                                                         },
                                                     )),
                                             )
+                                            .on_drag(
+                                                DraggedWorkspace::new(
+                                                    index,
+                                                    workspace.name.clone(),
+                                                ),
+                                                |drag, _, _, cx| cx.new(|_| drag.clone()),
+                                            )
+                                            .drag_over::<DraggedWorkspace>(
+                                                move |style, drag, _, cx| {
+                                                    if drag.index > index {
+                                                        style
+                                                            .rounded_none()
+                                                            .border_l_2()
+                                                            .border_color(cx.theme().drag_border)
+                                                    } else if drag.index < index {
+                                                        style
+                                                            .rounded_none()
+                                                            .border_r_2()
+                                                            .border_color(cx.theme().drag_border)
+                                                    } else {
+                                                        style.bg(cx.theme().drop_target)
+                                                    }
+                                                },
+                                            )
+                                            .on_drop(cx.listener::<DraggedWorkspace>(
+                                                move |this, drag, _, cx| {
+                                                    this.move_workspace(drag.index, index, cx)
+                                                },
+                                            ))
                                     },
                                 ))
                                 .child(Tab::new().icon(IconName::Plus)),
