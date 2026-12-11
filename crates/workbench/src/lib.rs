@@ -1,26 +1,27 @@
-use ::actions::CloseWorkspace;
-use actions::{LoadWorkspace, PickWorkspace};
-use gpui_kit::base::v_flex;
-use gpui_kit::component::WindowExt;
+use actions::{LoadWorkspace, PickWorkspaceFile, PickWorkspaceFolder};
+use common::constants::APP_NAME;
+use gpui_kit::assets::IconName;
+use gpui_kit::base::h_flex;
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::label::Label;
 use gpui_kit::component::notification::Notification;
+use gpui_kit::component::tab::{Tab, TabBar};
+use gpui_kit::component::{Icon, Sizable, WindowExt};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use gpui_kit::{base::v_flex, component::TitleBar};
 use project::Project;
 use session::AppSession;
 use statusbar::AppStatusbar;
 use std::path::{Path, PathBuf};
-use titlebar::AppTitleBar;
 use welcome::Welcome;
 use workspace::Workspace;
 
-enum ActiveView {
-    Workspace(Entity<Workspace>),
-    Welcome(Entity<Welcome>),
-}
-
 pub struct Workbench {
+    app_name: SharedString,
     session: Entity<AppSession>,
-    view: ActiveView,
+    workspaces: Vec<Entity<Workspace>>,
+    active_workspace: Option<usize>,
     focus: FocusHandle,
 }
 
@@ -33,7 +34,7 @@ impl Focusable for Workbench {
 impl Workbench {
     pub fn new(path: Option<PathBuf>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let session = AppSession::load();
-        if let Some(path) = path.or(session.last_project_path.clone()) {
+        if let Some(path) = path {
             cx.spawn_in(window, async move |this, cx| {
                 this.update_in(cx, move |this, window, cx| {
                     this.load_workspace(&path, window, cx);
@@ -43,8 +44,10 @@ impl Workbench {
         }
         let session = cx.new(|_| session);
         let workbench = Self {
-            view: ActiveView::Welcome(cx.new(|cx| Welcome::new(session.clone(), window, cx))),
+            app_name: APP_NAME.into(),
             session,
+            workspaces: Vec::new(),
+            active_workspace: None,
             focus: cx.focus_handle(),
         };
         workbench.focus.focus(window, cx);
@@ -58,7 +61,9 @@ impl Workbench {
                     session.record_project_open(project.path().to_path_buf());
                     cx.notify();
                 });
-                self.view = ActiveView::Workspace(cx.new(|cx| Workspace::new(project, window, cx)));
+                let workspace = cx.new(|cx| Workspace::new(project, window, cx));
+                self.active_workspace = Some(self.workspaces.len());
+                self.workspaces.push(workspace);
                 cx.notify();
             }
             Err(err) => {
@@ -75,15 +80,37 @@ impl Workbench {
             }
         }
     }
-    fn on_pick_workspace(
+    fn on_pick_workspace_folder(
         &mut self,
-        _: &PickWorkspace,
+        _: &PickWorkspaceFolder,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let prompt = cx.prompt_for_paths(PathPromptOptions {
             files: false,
             directories: true,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let paths = prompt.await.ok()?.ok()??;
+            let path = paths.first()?;
+            _ = this.update_in(cx, |this, window, cx| {
+                this.load_workspace(path, window, cx);
+            });
+            Some(())
+        })
+        .detach();
+    }
+    fn on_pick_workspace_file(
+        &mut self,
+        _: &PickWorkspaceFile,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let prompt = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
             multiple: false,
             prompt: None,
         });
@@ -105,36 +132,92 @@ impl Workbench {
     ) {
         self.load_workspace(path, window, cx);
     }
-    fn on_close_workspace(
-        &mut self,
-        _: &CloseWorkspace,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.view =
-            ActiveView::Welcome(cx.new(|cx| Welcome::new(self.session.clone(), window, cx)));
+    fn switch_to_welcome(&mut self, cx: &mut Context<Self>) {
+        self.active_workspace = None;
+        cx.notify();
+    }
+    fn switch_workspace(&mut self, index: usize, cx: &mut Context<Self>) {
+        if index >= self.workspaces.len() {
+            return;
+        }
+        self.active_workspace = Some(index);
+        cx.notify();
+    }
+    fn close_workspace(&mut self, index: usize, cx: &mut Context<Self>) {
+        if index >= self.workspaces.len() {
+            return;
+        }
+        self.workspaces.remove(index);
+        self.active_workspace = match self.active_workspace {
+            Some(i) if i > index => Some(i - 1),
+            Some(i) if i == index => {
+                (!self.workspaces.is_empty()).then(|| i.min(self.workspaces.len() - 1))
+            }
+            other => other,
+        };
         cx.notify();
     }
 }
 
 impl Render for Workbench {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let workspace = match &self.view {
-            ActiveView::Workspace(entity) => Some(entity.clone()),
-            ActiveView::Welcome(_) => None,
-        };
+        let workspace = self.active_workspace.map(|i| self.workspaces[i].clone());
         v_flex()
             .key_context(actions::WORKBENCH_CONTEXT)
-            .on_action(cx.listener(Self::on_pick_workspace))
+            .on_action(cx.listener(Self::on_pick_workspace_folder))
+            .on_action(cx.listener(Self::on_pick_workspace_file))
             .on_action(cx.listener(Self::on_load_workspace))
-            .on_action(cx.listener(Self::on_close_workspace))
             .track_focus(&self.focus)
             .size_full()
-            .child(AppTitleBar::new(workspace.clone()))
-            .child(match &self.view {
-                ActiveView::Workspace(entity) => entity.clone().into_any_element(),
-                ActiveView::Welcome(entity) => entity.clone().into_any_element(),
+            .child(
+                TitleBar::new().child(
+                    h_flex()
+                        .gap_4()
+                        .child(Label::new(self.app_name.clone()))
+                        .child(
+                            TabBar::new("workspaces-tab-bar")
+                                .segmented()
+                                .selected_index(
+                                    self.active_workspace.unwrap_or(self.workspaces.len()),
+                                )
+                                .on_click(cx.listener(|this, &index: &usize, _, cx| {
+                                    if index >= this.workspaces.len() {
+                                        this.switch_to_welcome(cx);
+                                    } else {
+                                        this.switch_workspace(index, cx);
+                                    }
+                                }))
+                                .children(self.workspaces.iter().enumerate().map(
+                                    |(index, workspace)| {
+                                        let workspace = workspace.read(cx);
+                                        Tab::new()
+                                            .label(workspace.name.clone())
+                                            .pl_2()
+                                            .prefix(Icon::new(IconName::BookOpen).small())
+                                            .suffix(
+                                                Button::new(format!("close-workspace-{index}"))
+                                                    .small()
+                                                    .ghost()
+                                                    .icon(IconName::Close)
+                                                    .on_click(cx.listener(
+                                                        move |this, _, _, cx| {
+                                                            this.close_workspace(index, cx);
+                                                            cx.stop_propagation();
+                                                        },
+                                                    )),
+                                            )
+                                    },
+                                ))
+                                .child(Tab::new().icon(IconName::Plus)),
+                        ),
+                ),
+            )
+            .when_none(&workspace, |this| {
+                this.child(Welcome::new(self.session.clone(), cx))
             })
-            .child(AppStatusbar::new(workspace.clone()))
+            .when_some(workspace.clone(), |this, workspace| {
+                this.child(workspace.clone())
+            })
+            .child(AppStatusbar::new(workspace))
     }
 }

@@ -6,7 +6,6 @@ pub const SESSION_MAX_RECENT_PROJECTS: usize = 10;
 
 #[derive(Deserialize, Serialize, Default)]
 pub struct AppSession {
-    pub last_project_path: Option<PathBuf>,
     pub recent_projects: Vec<PathBuf>,
 }
 
@@ -29,7 +28,6 @@ impl AppSession {
     }
 
     pub fn record_project_open(&mut self, path: PathBuf) {
-        self.last_project_path = Some(path.clone());
         self.recent_projects.retain(|p| p != &path);
         self.recent_projects.insert(0, path);
         self.recent_projects.truncate(SESSION_MAX_RECENT_PROJECTS);

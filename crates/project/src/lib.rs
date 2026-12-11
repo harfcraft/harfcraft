@@ -1,12 +1,12 @@
-use anyhow::anyhow;
+use norad::{Font, designspace::DesignSpaceDocument};
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
 pub enum ProjectSource {
-    UnifiedFontObject(norad::Font),
-    DesignSpace(norad::designspace::DesignSpaceDocument),
+    UnifiedFontObject(Font),
+    DesignSpace(DesignSpaceDocument),
 }
 
 pub struct Project {
@@ -20,20 +20,37 @@ impl Project {
         let path = path.canonicalize()?;
         let metadata = fs::metadata(&path)?;
         if metadata.is_dir() {
-            let font = norad::Font::load(&path)?;
-            let name = font
-                .font_info
-                .family_name
-                .clone()
-                .unwrap_or("Unnamed.ufo".into());
-            Ok(Self {
-                source: ProjectSource::UnifiedFontObject(font),
-                path,
-                name,
-            })
+            Self::load_ufo(path)
         } else {
-            Err(anyhow!("DesignSpace are not yet supported"))
+            Self::load_designspace(path)
         }
+    }
+
+    fn load_ufo(path: PathBuf) -> anyhow::Result<Self> {
+        let font = Font::load(&path)?;
+        let name = font
+            .font_info
+            .family_name
+            .clone()
+            .unwrap_or("Unnamed.ufo".into());
+        Ok(Self {
+            source: ProjectSource::UnifiedFontObject(font),
+            path,
+            name,
+        })
+    }
+    fn load_designspace(path: PathBuf) -> anyhow::Result<Self> {
+        let doc = DesignSpaceDocument::load(&path)?;
+        let name = doc
+            .sources
+            .first()
+            .and_then(|s| s.familyname.clone())
+            .unwrap_or("Unnamed.designspace".into());
+        Ok(Self {
+            source: ProjectSource::DesignSpace(doc),
+            path,
+            name,
+        })
     }
 
     pub fn name(&self) -> &str {

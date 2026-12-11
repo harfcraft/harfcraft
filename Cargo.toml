@@ -26,7 +26,6 @@ project = { path = "./crates/project" }
 session = { path = "./crates/session" }
 storage = { path = "./crates/storage" }
 themes = { path = "./crates/themes" }
-titlebar = { path = "./crates/titlebar" }
 statusbar = { path = "./crates/statusbar" }
 welcome = { path = "./crates/welcome" }
 workbench = { path = "./crates/workbench" }
