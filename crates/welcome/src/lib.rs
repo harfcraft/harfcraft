@@ -1,4 +1,4 @@
-use actions::{LoadWorkspace, PickWorkspaceFile, PickWorkspaceFolder};
+use actions::{LoadWorkspace, PickWorkspaceFolder};
 use common::constants::{APP_DESCRIPTION, APP_NAME};
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{StyledExt, h_flex, v_flex};
@@ -50,19 +50,10 @@ impl RenderOnce for Welcome {
             .child(
                 Button::new("open-workspace-folder")
                     .ghost()
-                    .label("Open UFO")
+                    .label("Open Folder")
                     .icon(IconName::FolderOpen)
                     .on_click(|_, window, cx| {
                         window.dispatch_action(Box::new(PickWorkspaceFolder), cx);
-                    }),
-            )
-            .child(
-                Button::new("open-workspace-file")
-                    .ghost()
-                    .label("Open DesignSpace")
-                    .icon(IconName::File)
-                    .on_click(|_, window, cx| {
-                        window.dispatch_action(Box::new(PickWorkspaceFile), cx);
                     }),
             )
             .child(

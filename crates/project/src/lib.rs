@@ -1,16 +1,12 @@
-use norad::{Font, designspace::DesignSpaceDocument};
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use norad::Font;
+use std::path::{Path, PathBuf};
 
-pub enum ProjectSource {
+pub enum ProjectKind {
     UnifiedFontObject(Font),
-    DesignSpace(DesignSpaceDocument),
 }
 
 pub struct Project {
-    source: ProjectSource,
+    kind: ProjectKind,
     path: PathBuf,
     name: String,
 }
@@ -18,36 +14,14 @@ pub struct Project {
 impl Project {
     pub fn from_path(path: &Path) -> anyhow::Result<Self> {
         let path = path.canonicalize()?;
-        let metadata = fs::metadata(&path)?;
-        if metadata.is_dir() {
-            Self::load_ufo(path)
-        } else {
-            Self::load_designspace(path)
-        }
-    }
-
-    fn load_ufo(path: PathBuf) -> anyhow::Result<Self> {
         let font = Font::load(&path)?;
-        let name = font
-            .font_info
-            .family_name
-            .clone()
-            .unwrap_or("Unnamed.ufo".into());
+        let name = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Unnamed.ufo")
+            .to_string();
         Ok(Self {
-            source: ProjectSource::UnifiedFontObject(font),
-            path,
-            name,
-        })
-    }
-    fn load_designspace(path: PathBuf) -> anyhow::Result<Self> {
-        let doc = DesignSpaceDocument::load(&path)?;
-        let name = doc
-            .sources
-            .first()
-            .and_then(|s| s.familyname.clone())
-            .unwrap_or("Unnamed.designspace".into());
-        Ok(Self {
-            source: ProjectSource::DesignSpace(doc),
+            kind: ProjectKind::UnifiedFontObject(font),
             path,
             name,
         })
@@ -61,7 +35,21 @@ impl Project {
         &self.path
     }
 
-    pub fn source(&self) -> &ProjectSource {
-        &self.source
+    pub fn kind(&self) -> &ProjectKind {
+        &self.kind
+    }
+
+    pub fn glyph_names(&self) -> Vec<String> {
+        match &self.kind {
+            ProjectKind::UnifiedFontObject(font) => {
+                font.iter_names().map(|n| n.to_string()).collect()
+            }
+        }
+    }
+
+    pub fn glyph(&self, name: &str) -> Option<&norad::Glyph> {
+        match &self.kind {
+            ProjectKind::UnifiedFontObject(font) => font.get_glyph(name),
+        }
     }
 }

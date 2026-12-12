@@ -1,6 +1,6 @@
 mod dragged_workspace;
 
-use actions::{LoadWorkspace, PickWorkspaceFile, PickWorkspaceFolder};
+use actions::{LoadWorkspace, PickWorkspaceFolder};
 use common::constants::APP_NAME;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::h_flex;
@@ -106,28 +106,7 @@ impl Workbench {
         })
         .detach();
     }
-    fn on_pick_workspace_file(
-        &mut self,
-        _: &PickWorkspaceFile,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let prompt = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: None,
-        });
-        cx.spawn_in(window, async move |this, cx| {
-            let paths = prompt.await.ok()?.ok()??;
-            let path = paths.first()?;
-            _ = this.update_in(cx, |this, window, cx| {
-                this.load_workspace(path, window, cx);
-            });
-            Some(())
-        })
-        .detach();
-    }
+
     fn on_load_workspace(
         &mut self,
         LoadWorkspace(path): &LoadWorkspace,
@@ -179,7 +158,6 @@ impl Render for Workbench {
         v_flex()
             .key_context(actions::WORKBENCH_CONTEXT)
             .on_action(cx.listener(Self::on_pick_workspace_folder))
-            .on_action(cx.listener(Self::on_pick_workspace_file))
             .on_action(cx.listener(Self::on_load_workspace))
             .track_focus(&self.focus)
             .size_full()
@@ -208,13 +186,12 @@ impl Render for Workbench {
                                             .label(workspace.name.clone())
                                             .pl_2()
                                             .prefix(
-                                                Icon::new(match workspace.project.source() {
-                                                    project::ProjectSource::UnifiedFontObject(
-                                                        _,
-                                                    ) => IconName::Package,
-                                                    project::ProjectSource::DesignSpace(_) => {
-                                                        IconName::Layers2
-                                                    }
+                                                Icon::new(match workspace.project.kind() {
+                                                    project::ProjectKind::UnifiedFontObject(_) => {
+                                                        IconName::Package
+                                                    } // project::ProjectKind::DesignSpace(_) => {
+                                                      //     IconName::Layers2
+                                                      // }
                                                 })
                                                 .small(),
                                             )
