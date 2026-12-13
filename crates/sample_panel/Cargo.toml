@@ -1,5 +1,5 @@
 [package]
-name = "dummypanel"
+name = "sample_panel"
 version.workspace = true
 edition.workspace = true
 description.workspace = true
@@ -10,8 +10,7 @@ keywords.workspace = true
 
 [dependencies]
 gpui-kit.workspace = true
-serde.workspace = true
-serde_json.workspace = true
+panel_common.workspace = true
 project.workspace = true
 projects_registry.workspace = true
-panel_common.workspace = true
+serde.workspace = true

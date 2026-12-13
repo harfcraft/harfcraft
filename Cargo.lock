@@ -329,7 +329,8 @@ dependencies = [
  "actions",
  "common",
  "config",
- "dummypanel",
+ "explorer_panel",
+ "glyphs_panel",
  "gpui-kit",
  "panel_common",
  "projects_registry",
@@ -1539,18 +1540,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
-name = "dummypanel"
-version = "0.1.0"
-dependencies = [
- "gpui-kit",
- "panel_common",
- "project",
- "projects_registry",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1748,6 +1737,17 @@ checksum = "8be9f3dfaaffdae2972880079a491a1a8bb7cbed0b8dd7a347f668b4150a3b93"
 dependencies = [
  "event-listener",
  "pin-project-lite",
+]
+
+[[package]]
+name = "explorer_panel"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
+ "panel_common",
+ "project",
+ "projects_registry",
+ "serde",
 ]
 
 [[package]]
@@ -2208,6 +2208,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2c4ee00b289aba7a9e5306d57c2d05499b2e5dc427f84ac708bd2c090212cf3e"
 dependencies = [
  "gl_generator",
+]
+
+[[package]]
+name = "glyphs_panel"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
+ "panel_common",
+ "project",
+ "projects_registry",
+ "serde",
 ]
 
 [[package]]
@@ -6236,6 +6247,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sample_panel"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
+ "panel_common",
+ "project",
+ "projects_registry",
+ "serde",
+]
+
+[[package]]
 name = "schannel"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8699,7 +8721,8 @@ version = "0.1.0"
 dependencies = [
  "actions",
  "anyhow",
- "dummypanel",
+ "explorer_panel",
+ "glyphs_panel",
  "gpui-kit",
  "project",
  "projects_registry",

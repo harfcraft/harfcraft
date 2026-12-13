@@ -1,5 +1,6 @@
 use actions::ResetLayout;
-use dummypanel::DummyPanel;
+use explorer_panel::ExplorerPanel;
+use glyphs_panel::GlyphsPanel;
 use gpui_kit::base::dock::{DockArea, DockAreaState, DockLayout, DockPlacement};
 use gpui_kit::base::v_flex;
 use gpui_kit::component::dock::{DockSkin, panel_handle};
@@ -58,9 +59,8 @@ impl Workspace {
                 }
             }
             // New dock layout
-            let explorer =
-                cx.new(|cx| DummyPanel::new("Explorer", "Explorer files", project.clone(), cx));
-            let glyphs = cx.new(|cx| DummyPanel::new("Glyphs", "Font Glyphs", project, cx));
+            let explorer = cx.new(|cx| ExplorerPanel::new(project.clone(), cx));
+            let glyphs = cx.new(|cx| GlyphsPanel::new(project, cx));
             dock.set_dock(
                 DockPlacement::Left,
                 DockLayout::v_split()

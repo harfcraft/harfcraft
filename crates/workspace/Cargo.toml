@@ -16,4 +16,5 @@ project.workspace = true
 projects_registry.workspace = true
 workspace_session.workspace = true
 actions.workspace = true
-dummypanel.workspace = true
+explorer_panel.workspace = true
+glyphs_panel.workspace = true

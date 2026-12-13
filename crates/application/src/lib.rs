@@ -11,7 +11,8 @@ pub fn run(path: Option<PathBuf>) {
         actions::init();
         projects_registry::init(cx);
         panel_common::init(cx);
-        dummypanel::init(cx);
+        explorer_panel::init(cx);
+        glyphs_panel::init(cx);
 
         let config = AppConfig::load();
         let theme_name = config.theme().into();
