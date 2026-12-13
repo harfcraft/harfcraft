@@ -16,7 +16,3 @@ config.workspace = true
 themes.workspace = true
 workbench.workspace = true
 actions.workspace = true
-panel_common.workspace = true
-projects_registry.workspace = true
-explorer_panel.workspace = true
-glyphs_panel.workspace = true

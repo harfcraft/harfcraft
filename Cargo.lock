@@ -329,11 +329,7 @@ dependencies = [
  "actions",
  "common",
  "config",
- "explorer_panel",
- "glyphs_panel",
  "gpui-kit",
- "panel_common",
- "projects_registry",
  "themes",
  "tracing",
  "workbench",
@@ -1744,10 +1740,7 @@ name = "explorer_panel"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
- "panel_common",
  "project",
- "projects_registry",
- "serde",
 ]
 
 [[package]]
@@ -2215,10 +2208,7 @@ name = "glyphs_panel"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
- "panel_common",
  "project",
- "projects_registry",
- "serde",
 ]
 
 [[package]]
@@ -5152,17 +5142,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "panel_common"
-version = "0.1.0"
-dependencies = [
- "actions",
- "gpui-kit",
- "serde",
- "serde_json",
- "tracing",
-]
-
-[[package]]
 name = "parking"
 version = "2.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5565,15 +5544,6 @@ dependencies = [
  "rustc-hash 2.1.4",
  "serde",
  "tracing",
-]
-
-[[package]]
-name = "projects_registry"
-version = "0.1.0"
-dependencies = [
- "gpui-kit",
- "project",
- "rustc-hash 2.1.4",
 ]
 
 [[package]]
@@ -6244,17 +6214,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "sample_panel"
-version = "0.1.0"
-dependencies = [
- "gpui-kit",
- "panel_common",
- "project",
- "projects_registry",
- "serde",
 ]
 
 [[package]]
@@ -8725,19 +8684,6 @@ dependencies = [
  "glyphs_panel",
  "gpui-kit",
  "project",
- "projects_registry",
- "tracing",
- "workspace_session",
-]
-
-[[package]]
-name = "workspace_session"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "gpui-kit",
- "serde",
- "storage",
  "tracing",
 ]
 

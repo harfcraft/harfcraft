@@ -23,7 +23,6 @@ config = { path = "./crates/config" }
 common = { path = "./crates/common" }
 logging = { path = "./crates/logging" }
 project = { path = "./crates/project" }
-projects_registry = { path = "./crates/projects_registry" }
 session = { path = "./crates/session" }
 storage = { path = "./crates/storage" }
 themes = { path = "./crates/themes" }
@@ -31,8 +30,6 @@ statusbar = { path = "./crates/statusbar" }
 welcome = { path = "./crates/welcome" }
 workbench = { path = "./crates/workbench" }
 workspace = { path = "./crates/workspace" }
-workspace_session = { path = "./crates/workspace_session" }
-panel_common = { path = "./crates/panel_common" }
 explorer_panel = { path = "./crates/explorer_panel" }
 glyphs_panel = { path = "./crates/glyphs_panel" }
 

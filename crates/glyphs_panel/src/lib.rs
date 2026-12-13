@@ -1,23 +1,13 @@
 use gpui_kit::base::dock::{Panel as BasePanel, PanelEvent};
 use gpui_kit::component::dock::Panel;
 use gpui_kit::*;
-use panel_common::RestorabelPanel;
-use project::{Project, ProjectId};
-use projects_registry::ProjectsRegistry;
-use serde::{Deserialize, Serialize};
+use project::Project;
 
-pub fn init(cx: &mut App) {
-    GlyphsPanel::register_restorable(cx);
-}
+const PANEL_NAME: &'static str = "glyphs-panel";
 
 pub struct GlyphsPanel {
     project: Entity<Project>,
     focus: FocusHandle,
-}
-
-#[derive(Deserialize, Serialize)]
-pub struct GlyphsPanelState {
-    project_id: ProjectId,
 }
 
 impl GlyphsPanel {
@@ -26,26 +16,6 @@ impl GlyphsPanel {
             project,
             focus: cx.focus_handle(),
         }
-    }
-}
-
-impl RestorabelPanel for GlyphsPanel {
-    const PANEL_NAME: &'static str = "glyphs-panel";
-    type State = GlyphsPanelState;
-    fn dump_state(&self, cx: &App) -> Self::State {
-        Self::State {
-            project_id: self.project.read(cx).id(),
-        }
-    }
-
-    fn restore(state: Option<Self::State>, cx: &mut App) -> Option<Entity<Self>> {
-        let Some(state) = state else {
-            return None;
-        };
-        let Some(project) = ProjectsRegistry::get(state.project_id, cx) else {
-            return None;
-        };
-        Some(cx.new(|cx| Self::new(project, cx)))
     }
 }
 
@@ -59,7 +29,7 @@ impl EventEmitter<PanelEvent> for GlyphsPanel {}
 
 impl BasePanel for GlyphsPanel {
     fn panel_name(&self) -> &'static str {
-        Self::PANEL_NAME
+        PANEL_NAME
     }
     fn closable(&self, _: &App) -> bool {
         false

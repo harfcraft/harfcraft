@@ -10,7 +10,4 @@ keywords.workspace = true
 
 [dependencies]
 gpui-kit.workspace = true
-panel_common.workspace = true
 project.workspace = true
-projects_registry.workspace = true
-serde.workspace = true
