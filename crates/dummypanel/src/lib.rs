@@ -29,7 +29,8 @@ impl RestorabelPanel for DummyPanel {
             project_id: self.project.read(cx).id(),
         }
     }
-    fn restore(state: Self::State, cx: &mut App) -> Option<Entity<Self>> {
+    fn restore(state: Option<Self::State>, cx: &mut App) -> Option<Entity<Self>> {
+        let Some(state) = state else { return None };
         if let Some(project) = ProjectsRegistry::get(state.project_id, cx) {
             Some(cx.new(|cx| Self {
                 name: state.name,

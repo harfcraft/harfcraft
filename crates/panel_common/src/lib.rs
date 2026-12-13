@@ -17,13 +17,15 @@ pub trait RestorabelPanel: Panel + 'static {
         state
     }
     fn dump_state(&self, cx: &App) -> Self::State;
-    fn restore(state: Self::State, cx: &mut App) -> Option<Entity<Self>>;
+    fn restore(state: Option<Self::State>, cx: &mut App) -> Option<Entity<Self>>;
     fn register_restorable(cx: &mut App) {
         register_panel(cx, Self::PANEL_NAME, move |content, _, cx| {
-            if let PanelInfo::Panel(value) = &content.state().info
-                && let Ok(state) = serde_json::from_value::<Self::State>(value.to_owned())
-                && let Some(panel) = Self::restore(state, cx)
-            {
+            let state = if let PanelInfo::Panel(value) = &content.state().info {
+                serde_json::from_value::<Self::State>(value.to_owned()).ok()
+            } else {
+                None
+            };
+            if let Some(panel) = Self::restore(state, cx) {
                 panel_handle(panel)
             } else {
                 tracing::warn!(
@@ -56,7 +58,7 @@ impl RestorabelPanel for BrokenPanel {
         ()
     }
 
-    fn restore(_: Self::State, cx: &mut App) -> Option<Entity<Self>> {
+    fn restore(_: Option<Self::State>, cx: &mut App) -> Option<Entity<Self>> {
         Some(BrokenPanel::new(cx))
     }
 }
