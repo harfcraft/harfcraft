@@ -33,6 +33,7 @@ workbench = { path = "./crates/workbench" }
 workspace = { path = "./crates/workspace" }
 workspace_session = { path = "./crates/workspace_session" }
 dummypanel = { path = "./crates/dummypanel" }
+panel_common = { path = "./crates/panel_common" }
 
 [workspace.package]
 version = "0.1.0"

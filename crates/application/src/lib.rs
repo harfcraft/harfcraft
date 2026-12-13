@@ -10,6 +10,7 @@ pub fn run(path: Option<PathBuf>) {
         init(cx);
         actions::init();
         projects_registry::init(cx);
+        panel_common::init(cx);
         dummypanel::init(cx);
 
         let config = AppConfig::load();

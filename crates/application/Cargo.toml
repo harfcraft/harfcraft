@@ -17,4 +17,5 @@ themes.workspace = true
 workbench.workspace = true
 actions.workspace = true
 dummypanel.workspace = true
+panel_common.workspace = true
 projects_registry.workspace = true

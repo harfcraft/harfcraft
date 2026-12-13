@@ -331,6 +331,7 @@ dependencies = [
  "config",
  "dummypanel",
  "gpui-kit",
+ "panel_common",
  "projects_registry",
  "themes",
  "tracing",
@@ -1542,6 +1543,7 @@ name = "dummypanel"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "panel_common",
  "project",
  "projects_registry",
  "serde",
@@ -5136,6 +5138,17 @@ checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
 dependencies = [
  "futures-core",
  "pin-project-lite",
+]
+
+[[package]]
+name = "panel_common"
+version = "0.1.0"
+dependencies = [
+ "actions",
+ "gpui-kit",
+ "serde",
+ "serde_json",
+ "tracing",
 ]
 
 [[package]]

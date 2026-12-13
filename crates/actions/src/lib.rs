@@ -13,4 +13,6 @@ actions!(WORKBENCH_CONTEXT, [PickWorkspaceFolder]);
 #[action(namespace = WORKBENCH_CONTEXT)]
 pub struct LoadWorkspace(pub PathBuf);
 
+actions!(WORKSPACE_CONTEXT, [ResetLayout]);
+
 pub fn init() {}
