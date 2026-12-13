@@ -21,7 +21,13 @@ pub trait RestorabelPanel: Panel + 'static {
     fn register_restorable(cx: &mut App) {
         register_panel(cx, Self::PANEL_NAME, move |content, _, cx| {
             let state = if let PanelInfo::Panel(value) = &content.state().info {
-                serde_json::from_value::<Self::State>(value.to_owned()).ok()
+                match serde_json::from_value::<Self::State>(value.to_owned()) {
+                    Ok(state) => Some(state),
+                    Err(err) => {
+                        tracing::warn!(%err, "Failed to deserialize state for panel {}", Self::PANEL_NAME);
+                        None
+                    }
+                }
             } else {
                 None
             };
