@@ -12,3 +12,5 @@ keywords.workspace = true
 gpui-kit.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+project.workspace = true
+projects_registry.workspace = true

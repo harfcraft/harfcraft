@@ -23,6 +23,7 @@ config = { path = "./crates/config" }
 common = { path = "./crates/common" }
 logging = { path = "./crates/logging" }
 project = { path = "./crates/project" }
+projects_registry = { path = "./crates/projects_registry" }
 session = { path = "./crates/session" }
 storage = { path = "./crates/storage" }
 themes = { path = "./crates/themes" }

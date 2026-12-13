@@ -331,6 +331,7 @@ dependencies = [
  "config",
  "dummypanel",
  "gpui-kit",
+ "projects_registry",
  "themes",
  "tracing",
  "workbench",
@@ -1541,6 +1542,8 @@ name = "dummypanel"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "project",
+ "projects_registry",
  "serde",
  "serde_json",
 ]
@@ -5535,7 +5538,18 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "norad",
+ "rustc-hash 2.1.4",
+ "serde",
  "tracing",
+]
+
+[[package]]
+name = "projects_registry"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
+ "project",
+ "rustc-hash 2.1.4",
 ]
 
 [[package]]
@@ -8675,6 +8689,7 @@ dependencies = [
  "dummypanel",
  "gpui-kit",
  "project",
+ "projects_registry",
  "tracing",
  "workspace_session",
 ]

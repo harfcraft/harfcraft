@@ -1,5 +1,5 @@
 mod dragged_workspace;
-
+use crate::dragged_workspace::DraggedWorkspace;
 use actions::{LoadWorkspace, PickWorkspaceFolder};
 use common::constants::APP_NAME;
 use gpui_kit::assets::IconName;
@@ -18,8 +18,6 @@ use statusbar::AppStatusbar;
 use std::path::{Path, PathBuf};
 use welcome::Welcome;
 use workspace::Workspace;
-
-use crate::dragged_workspace::DraggedWorkspace;
 
 pub struct Workbench {
     app_name: SharedString,
@@ -186,13 +184,13 @@ impl Render for Workbench {
                                             .label(workspace.name.clone())
                                             .pl_2()
                                             .prefix(
-                                                Icon::new(match workspace.project.kind() {
-                                                    project::ProjectKind::UnifiedFontObject(_) => {
-                                                        IconName::Package
-                                                    } // project::ProjectKind::DesignSpace(_) => {
-                                                      //     IconName::Layers2
-                                                      // }
-                                                })
+                                                Icon::new(
+                                                    match workspace.project.read(cx).kind() {
+                                                        project::ProjectKind::UnifiedFontObject(
+                                                            _,
+                                                        ) => IconName::Package,
+                                                    },
+                                                )
                                                 .small(),
                                             )
                                             .suffix(

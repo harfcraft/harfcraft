@@ -11,4 +11,6 @@ keywords.workspace = true
 [dependencies]
 anyhow.workspace = true
 norad.workspace = true
+serde.workspace = true
 tracing.workspace = true
+rustc-hash.workspace = true

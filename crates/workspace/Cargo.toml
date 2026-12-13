@@ -13,6 +13,7 @@ gpui-kit.workspace = true
 tracing.workspace = true
 anyhow.workspace = true
 project.workspace = true
+projects_registry.workspace = true
 workspace_session.workspace = true
 actions.workspace = true
 dummypanel.workspace = true
