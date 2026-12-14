@@ -11,3 +11,4 @@ keywords.workspace = true
 [dependencies]
 gpui-kit.workspace = true
 project.workspace = true
+norad.workspace = true

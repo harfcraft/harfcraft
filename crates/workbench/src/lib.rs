@@ -183,16 +183,7 @@ impl Render for Workbench {
                                         Tab::new()
                                             .label(workspace.name.clone())
                                             .pl_2()
-                                            .prefix(
-                                                Icon::new(
-                                                    match workspace.project.read(cx).kind() {
-                                                        project::ProjectKind::UnifiedFontObject(
-                                                            _,
-                                                        ) => IconName::Package,
-                                                    },
-                                                )
-                                                .small(),
-                                            )
+                                            .prefix(Icon::new(IconName::Package).small())
                                             .suffix(
                                                 Button::new(format!("close-workspace-{index}"))
                                                     .small()

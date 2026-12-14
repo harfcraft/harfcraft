@@ -2208,6 +2208,7 @@ name = "glyphs_panel"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "norad",
  "project",
 ]
 
@@ -5541,8 +5542,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "norad",
- "rustc-hash 2.1.4",
- "serde",
  "tracing",
 ]
 

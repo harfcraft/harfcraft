@@ -36,7 +36,7 @@ impl Workspace {
         let (dock, _) = DockSkin::dock_area("workspace-dock", None, window, cx);
         dock.update(cx, |dock, cx| {
             let explorer = cx.new(|cx| ExplorerPanel::new(project.clone(), cx));
-            let glyphs = cx.new(|cx| GlyphsPanel::new(project, cx));
+            let glyphs = cx.new(|cx| GlyphsPanel::new(project, window, cx));
             dock.set_dock(
                 DockPlacement::Left,
                 DockLayout::v_split()
@@ -51,6 +51,7 @@ impl Workspace {
                 window,
                 cx,
             );
+            dock.set_dock_size(DockPlacement::Left, px(240.), window, cx);
             cx.notify();
         });
         dock
